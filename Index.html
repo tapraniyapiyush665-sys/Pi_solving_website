@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathSolver - Student Math Helper</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.2/math.min.js"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 20px;
+            background: none;
+            border: none;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #666;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .calculator {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .calc-display {
+            width: 100%;
+            height: 100px;
+            font-size: 2.5em;
+            text-align: right;
+            padding: 20px;
+            border: none;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .calc-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .calc-btn {
+            height: 70px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .calc-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .calc-btn.number { background: #e3f2fd; color: #1976d2; }
+        .calc-btn.operator { background: #fff3e0; color: #f57c00; }
+        .calc-btn.equals { background: linear-gradient(135deg, #4caf50, #45a049); color: white; grid-column: span 2; }
+        .calc-btn.clear { background: linear-gradient(135deg, #f44336, #d32f2f); color: white; }
+
+        .problem-solver {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .solve-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .solve-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            background: #e8f5e8;
+            border-radius: 10px;
+            border-left: 5px solid #4caf50;
+            display: none;
+        }
+
+        .practice-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .practice-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .practice-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .problem {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #333;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .check-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .feedback {
+            margin-top: 10px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .correct { color: #4caf50; }
+        .incorrect { color: #f44336; }
+
+        @media (max-width: 768px) {
+            .tabs { flex-direction: column; }
+            .problem-solver { flex-direction: column; }
+            header h1 { font-size: 2em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-calculator"></i> MathSolver</h1>
+            <p>Your ultimate math problem-solving companion</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('calculator')">
+                <i class="fas fa-calculator"></i> Calculator
+            </button>
+            <button class="tab-btn" onclick="switchTab('solver')">
+                <i class="fas fa-solve"></i> Problem Solver
+            </button>
+            <button class="tab-btn" onclick="switchTab('practice')">
+                <i class="fas fa-book"></i> Practice
+            </button>
+        </div>
+
+        <!-- Calculator Tab -->
+        <div id="calculator" class="tab-content active">
+            <div class="calculator">
+                <input type="text" class="calc-display" id="calcDisplay" readonly>
+                <div class="calc-buttons">
+                    <button class="calc-btn clear" onclick="clearCalc()">C</button>
+                    <button class="calc-btn" onclick="deleteLast()">⌫</button>
+                    <button class="calc-btn operator" onclick="appendToDisplay('/')">/</button>
+                    <button class="calc-btn operator" onclick="appendToDisplay('*')">×</button>
+                    
+                    <button class="calc-btn number" onclick="appendToDisplay('7')">7</button>
+                    <button class="calc-btn number" onclick="appendToDisplay('8')">8</button>
+                    <button class="calc-btn number" onclick="appendToDisplay('9')">9</button>
+                    <button class="calc-btn operator" onclick="appendToDisplay('-')">-</button>
+                    
+                    <button class="calc-btn number" onclick="appendToDisplay('4')">4</button>
+                    <button class="calc-btn number" onclick="appendToDisplay('5')">5</button>
+                    <button class="calc-btn number" onclick="appendToDisplay('6')">6</button>
+                    <button class="calc-btn operator" onclick="appendToDisplay('+')">+</button>
+                    
+                    <button class="calc-btn number" onclick="appendToDisplay('1')">1</button>
+                    <button class="calc-btn number" onclick="appendToDisplay('2')">2</button>
+                    <button class="calc-btn number" onclick="appendToDisplay('3')">3</button>
+                    <button class="calc-btn equals" onclick="calculate()" rowspan="2">=</button>
+                    
+                    <button class="calc-btn number" onclick="appendToDisplay('0')" style="grid-column: span 2;">0</button>
+                    <button class="calc-btn" onclick="appendToDisplay('.')">.</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Problem Solver Tab -->
+        <div id="solver" class="tab-content">
+            <div class="problem-solver">
+                <div class="input-group">
+                    <label>Enter your math expression:</label>
+                    <textarea id="mathInput" rows="4" placeholder="Example: 2*x + 3 = 7&#10;or: solve x^2 - 5x + 6 = 0&#10;or: 25 * (4 + 3) / 2"></textarea>
+                </div>
+                <div style="display: flex; flex-direction: column; justify-content: center;">
+                    <button class="solve-btn" onclick="solveProblem()">
+                        <i class="fas fa-magic"></i> Solve Problem
+                    </button>
+                </div>
+            </div>
+            <div id="solverResult" class="result">
+                <h3><i class="fas fa-check-circle"></i> Solution</h3>
+                <div id="solutionOutput"></div>
+            </div>
+        </div>
+
+        <!-- Practice Tab -->
+        <div id="practice" class="tab-content">
+            <div class="practice-section">
+                <div class="practice-card">
+                    <h3>Algebra</h3>
+                    <div class="problem" id="algebraProblem"></div>
+                    <input type="number" class="answer-input" id="algebraAnswer" placeholder="Your answer">
+                    <button class="check-btn" onclick="checkAlgebra()">Check Answer</button>
+                    <div id="algebraFeedback" class="feedback"></div>
+                </div>
+                <div class="practice-card">
+                    <h3>Geometry</h3>
+                    <div class="problem" id="geometryProblem"></div>
+                    <input type="number" class="answer-input" id="geometryAnswer" placeholder="Your answer">
+                    <button class="check-btn" onclick="checkGeometry()">Check Answer</button>
+                    <div id="geometryFeedback" class="feedback"></div>
+                </div>
+                <div class="practice-card">
+                    <h3>Arithmetic</h3>
+                    <div class="problem" id="arithmeticProblem"></div>
+                    <input type="number" class="answer-input" id="arithmeticAnswer" placeholder="Your answer">
+                    <button class="check-btn" onclick="checkArithmetic()">Check Answer</button>
+                    <div id="arithmeticFeedback" class="feedback"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTab = 'calculator';
+
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            currentTab = tabName;
+
+            if (tabName === 'practice') {
+                generatePracticeProblems();
+            }
+        }
+
+        // Calculator functions
+        function appendToDisplay(value) {
+            document.getElementById('calcDisplay').value += value;
+        }
+
+        function clearCalc() {
+            document.getElementById('calcDisplay').value = '';
+        }
+
+        function deleteLast() {
+            let display = document.getElementById('calcDisplay');
+            display.value = display.value.slice(0, -1);
+        }
+
+        function calculate() {
+            try {
+                let expression = document.getElementById('calcDisplay').value
+                    .replace(/×/g, '*')
+                    .replace(/÷/g, '/');
+                let result = math.evaluate(expression);
+                document.getElementById('calcDisplay').value = result;
+            } catch (error) {
+                document.getElementById('calcDisplay').value = 'Error';
+            }
+        }
+
+        // Problem Solver
+        function solveProblem() {
+            const input = document.getElementById('mathInput').value.trim();
+            const resultDiv = document.getElementById('solverResult');
+            const outputDiv = document.getElementById('solutionOutput');
+
+            if (!input) {
+                alert('Please enter a math problem!');
+                return;
+            }
+
+            try {
+                // Replace common symbols
+                let expression = input
+                    .replace(/×/g, '*')
+                    .replace(/÷/g, '/')
+                    .replace(/\^/g, '**');
+
+                // Try different solving methods
+                let result;
+                
+                // Check if it's an equation (contains =)
+                if (expression.includes('=')) {
+                    // Simple equation solving
+                    let parts = expression.split('=');
+                    let left = math.evaluate(parts[0]);
+                    let right = math.evaluate(parts[1]);
+                    result = left === right ? '✅ Correct!' : `❌ Left: ${left}, Right: ${right}`;
+                } else {
+                    // Direct calculation
+                    result = math.evaluate(expression);
+                }
+
+                outputDiv.innerHTML = `
+                    <strong>Input:</strong> ${input}<br><br>
+                    <strong>Result:</strong> ${typeof result === 'string' ? result : result.toLocaleString()}<br><br>
+                    <small>Solved using Math.js engine</small>
+                `;
+                resultDiv.style.display = 'block';
+                resultDiv.scrollIntoView({ behavior: 'smooth' });
+            } catch (error) {
+                outputDiv.innerHTML = `
+                    <strong>⚠️ Error:</strong> Could not solve "${input}"<br>
+                    <strong>Tip:</strong> Try simpler expressions or check your syntax<br>
+                    <small>Supported: +, -, *, /, ^, (), variables (x), basic equations</small>
+                `;
+                resultDiv.style.display = 'block';
+                resultDiv.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Practice Problems
+        const practiceProblems = {
+            algebra: [
+                { problem: "2x + 3 = 7", answer: 2 },
+                { problem: "3(x - 4) = 9", answer: 7 },
+                { problem: "5x - 10 = 20", answer: 6 }
+            ],
+            geometry: [
+                { problem: "Area of triangle (base=6, height=8)", answer: 24 },
+                { problem: "Circle circumference (r=5)", answer: 31 },
+                { problem: "Rectangle perimeter (6×4)", answer: 20 }
+            ],
+            arithmetic: [
+                { problem: "25 + 37", answer: 62 },
+                { problem: "84 ÷ 6", answer: 14 },
+                { problem: "19 × 4", answer: 76 }
+            ]
+        };
+
+        let currentProblems = {};
+
+        function generatePracticeProblems() {
+            // Generate random problems
+            Object.keys(practiceProblems).forEach(type => {
+                const problems = practiceProblems[type];
+                const randomIndex = Math.floor(Math.random() * problems.length);
+                currentProblems[type] = problems[randomIndex];
+                document.getElementById(type + 'Problem').textContent = currentProblems[type].problem;
+                document.getElementById(type + 'Feedback').innerHTML = '';
+                document.getElementById(type + 'Answer').value = '';
+            });
+        }
+
+        function checkAnswer(type) {
+            const answer = parseFloat(document.getElementById(type + 'Answer').value);
+            const correct = currentProblems[type].answer;
+            const feedback = document.getElementById(type + 'Feedback');
+
+            if (isNaN(answer)) {
+                feedback.innerHTML = '⚠️ Please enter a number';
+                return;
+            }
+
+            if (Math.abs(answer - correct) < 0.01) {
+                feedback.innerHTML = '<i class="fas fa-check-circle"></i> Correct! Great job!';
+                feedback.className = 'feedback correct';
+            } else {
+                feedback.innerHTML = `<i class="fas fa-times-circle"></i> Incorrect. Correct answer: ${correct}`;
+                feedback.className = 'feedback incorrect';
+            }
+        }
+
+        // Event listeners for Enter key
+        document.addEventListener('keydown', function(e)
